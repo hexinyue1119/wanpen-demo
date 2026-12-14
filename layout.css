@@ -1,0 +1,1171 @@
+:root {
+  --title-face: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", serif;
+  --reading-face: "Inter", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --ink: #191718;
+  --quiet-ink: #6c6765;
+  --faint-ink: #999491;
+  --accent-ink: #c84b82;
+  --gallery-bg: #f2f1ef;
+  --hairline: rgba(25, 23, 24, 0.14);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--gallery-bg);
+  background-image:
+    url("paper-grain.png"),
+    radial-gradient(
+      ellipse 80% 74% at 52% 46%,
+      rgba(255, 254, 251, 0.56) 0%,
+      rgba(242, 241, 239, 0) 62%,
+      rgba(210, 206, 200, 0.30) 100%
+    );
+  background-repeat: repeat, no-repeat;
+  background-size: 240px 240px, 100% 100%;
+  color: var(--ink);
+  font-family: var(--reading-face);
+  -webkit-font-smoothing: antialiased;
+}
+
+header {
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+header .site-bar,
+.discover header .site-bar {
+  position: fixed;
+  z-index: 25;
+  top: 12px;
+  left: 50%;
+  width: auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+/* Dual-line gallery masthead: 走进磕学 / 做你想做的 */
+.site-bar .site-wordmark {
+  pointer-events: auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: var(--ink);
+  letter-spacing: 0;
+  text-indent: 0;
+  transition: opacity 0.18s ease;
+}
+
+.site-bar .wordmark-main {
+  font: 600 clamp(16px, 1.25vw, 19px)/1.12 var(--title-face);
+  letter-spacing: 0.26em;
+  text-indent: 0.26em;
+  color: var(--ink);
+}
+
+.site-bar .wordmark-sub {
+  font: 400 clamp(9px, 0.68vw, 10.5px)/1 var(--reading-face);
+  letter-spacing: 0.36em;
+  text-indent: 0.36em;
+  color: var(--quiet-ink);
+}
+
+.site-bar .site-wordmark:hover {
+  opacity: 0.65;
+}
+
+/* Full-viewport gallery canvas with static seamless cotton-paper grain */
+.discover .shelf {
+  position: relative;
+  display: block;
+  height: 100svh;
+  min-height: 660px;
+  margin: 0;
+  overflow: clip;
+  background-color: var(--gallery-bg);
+  background-image:
+    url("paper-grain.png"),
+    radial-gradient(
+      ellipse 78% 72% at 53% 45%,
+      rgba(255, 254, 251, 0.62) 0%,
+      rgba(242, 241, 239, 0) 60%,
+      rgba(208, 204, 198, 0.34) 100%
+    );
+  background-repeat: repeat, no-repeat;
+  background-size: 240px 240px, 100% 100%;
+  cursor: pointer;
+}
+
+.discover .rail.dragging {
+  cursor: grabbing;
+}
+
+.discover .rail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+}
+
+.discover .record {
+  top: 44.5%;
+  pointer-events: none;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/*
+ * Physical 3D molded polycarbonate optical disc architecture (100% GPU-composited):
+ * - Zero SVG <feTurbulence> filters, zero mix-blend-mode, zero per-frame gradient repaints.
+ * - .disc::before = extruded 1.2mm back polycarbonate slab (punched at 5.75% spindle hole)
+ *   shifted by (--slab-x, --slab-y), producing BOTH true 3D outer rim thickness AND
+ *   perspective-accurate 3D inner-hole wall crescent!
+ * - .disc-body = front clear/silvered polycarbonate substrate with anisotropic conic rim sheen.
+ * - img = printed artwork face (10.9% -> 98.0%).
+ * - .disc-coat + .disc-sheen = static matte ink micro-grain + pure-GPU flowing softbox light.
+ * - .disc-hub = translucent frosted clamping collar + molded stacking ridge + silver matrix band.
+ */
+.discover .record .disc {
+  position: relative;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 50%;
+  transform: rotateX(var(--hover-rx, 0deg)) rotateY(var(--hover-ry, 0deg));
+  overflow: visible;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backface-visibility: hidden;
+}
+
+.discover .record .disc .disc-edge {
+  display: none;
+}
+
+/* Extruded back face of the 1.2mm polycarbonate disc slab */
+.discover .record .disc::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: none;
+  background: conic-gradient(
+    from -42deg,
+    #9fa5b0 0deg,
+    #d7dce4 54deg,
+    #8d939f 124deg,
+    #777d88 182deg,
+    #a8aeb9 238deg,
+    #dfe3ea 298deg,
+    #9fa5b0 360deg
+  );
+  mask-image: radial-gradient(circle closest-side, transparent 0 5.72%, #000 5.96%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 5.72%, #000 5.96%);
+  transform: translate3d(var(--slab-x, 1.8px), var(--slab-y, 2.1px), 0);
+  will-change: transform;
+}
+
+/* Front polycarbonate substrate with directional grazing rim catchlights */
+.discover .record .disc .disc-body {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle closest-side,
+      transparent 0 5.68%,
+      rgba(255, 255, 255, 0.82) 5.86%,
+      rgba(220, 224, 232, 0.36) 6.35%,
+      rgba(206, 211, 220, 0.26) 9.2%,
+      rgba(156, 162, 174, 0.52) 9.55%,
+      rgba(192, 198, 208, 0.56) 11.45%,
+      #d2d6de 12% 97.7%,
+      rgba(250, 251, 254, 0.90) 98.35%,
+      rgba(198, 203, 212, 0.74) 99.35%,
+      rgba(128, 133, 144, 0.88) 100%
+    ),
+    conic-gradient(
+      from -38deg,
+      #b5bbc5 0deg,
+      #f9fbfd 50deg,
+      #cbd0da 104deg,
+      #959ba7 152deg,
+      #c4c9d3 196deg,
+      #f6f8fc 236deg,
+      #b5bbc5 292deg,
+      #8b919d 328deg,
+      #b5bbc5 360deg
+    );
+  mask-image: radial-gradient(circle closest-side, transparent 0 5.72%, #000 5.94%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 5.72%, #000 5.94%);
+}
+
+/* Printed disc label face (inset by 1.9% to expose clear polycarbonate outer lip) */
+.discover .record .disc > img {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  mask-image: radial-gradient(
+    circle closest-side,
+    transparent 0 10.65%,
+    rgba(0, 0, 0, 0.22) 11.0%,
+    #000 11.5% 97.95%,
+    transparent 98.35%
+  );
+  -webkit-mask-image: radial-gradient(
+    circle closest-side,
+    transparent 0 10.65%,
+    rgba(0, 0, 0, 0.22) 11.0%,
+    #000 11.5% 97.95%,
+    transparent 98.35%
+  );
+}
+
+/* Matte ink micro-grain + outer polycarbonate step bevel + clipped GPU flowing sheen */
+.discover .record .disc .disc-coat {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      circle closest-side,
+      transparent 0 97.55%,
+      rgba(20, 18, 24, 0.22) 97.95%,
+      rgba(255, 255, 255, 0.80) 98.38%,
+      rgba(224, 228, 236, 0.28) 99.35%,
+      rgba(92, 97, 108, 0.44) 100%
+    ),
+    url("disc-grain.png");
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 128px 128px;
+  mask-image: radial-gradient(circle closest-side, transparent 0 5.75%, #000 5.98%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 5.75%, #000 5.98%);
+}
+
+/* Pure-GPU dynamic softbox grazing reflection (moves with shelf arc & hover tilt) */
+.discover .record .disc .disc-sheen {
+  position: absolute;
+  inset: -26%;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 62% 46% at 68% 71%,
+      rgba(255, 254, 250, 0.31) 0%,
+      rgba(255, 253, 248, 0.16) 33%,
+      rgba(255, 255, 255, 0.03) 60%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 54% 36% at 28% 25%,
+      rgba(242, 246, 255, 0.14) 0%,
+      rgba(242, 246, 255, 0.04) 46%,
+      transparent 72%
+    ),
+    conic-gradient(
+      from 118deg at 50% 50%,
+      transparent 0deg,
+      rgba(255, 232, 243, 0.075) 34deg,
+      rgba(224, 240, 255, 0.08) 64deg,
+      transparent 100deg,
+      transparent 296deg,
+      rgba(255, 248, 235, 0.07) 328deg,
+      transparent 360deg
+    ),
+    radial-gradient(
+      circle closest-side,
+      transparent 0 60%,
+      rgba(15, 14, 18, 0.06) 86%,
+      rgba(15, 14, 18, 0.14) 100%
+    );
+  transform: translate3d(
+      calc(var(--sheen-x, 0%) + var(--hover-sx, 0%)),
+      calc(var(--sheen-y, 0%) + var(--hover-sy, 0%)),
+      0
+    )
+    rotate(var(--sheen-rot, 0deg));
+  will-change: transform;
+}
+
+.discover .record .disc::after {
+  display: none;
+}
+
+/* Injection-molded frosted polycarbonate clamping hub + directional stacking ridge + silver matrix band */
+.discover .record .disc .disc-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 4;
+  pointer-events: none;
+  width: 23.2%;
+  height: 23.2%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle closest-side,
+      transparent 0 49.5%,
+      rgba(116, 121, 132, 0.46) 50.4%,
+      rgba(248, 250, 253, 0.68) 51.7%,
+      rgba(224, 228, 236, 0.44) 55.5%,
+      rgba(208, 213, 222, 0.36) 79.0%,
+      rgba(112, 118, 130, 0.40) 80.3%,
+      rgba(246, 249, 253, 0.56) 81.6%,
+      rgba(146, 152, 164, 0.38) 83.8%,
+      rgba(160, 166, 178, 0.30) 97.5%,
+      rgba(24, 22, 28, 0.22) 99.0%,
+      transparent 100%
+    ),
+    conic-gradient(
+      from -35deg,
+      rgba(255, 255, 255, 0.04) 0deg,
+      rgba(255, 255, 255, 0.24) 52deg,
+      rgba(150, 156, 168, 0.12) 128deg,
+      rgba(255, 255, 255, 0.03) 180deg,
+      rgba(255, 255, 255, 0.22) 234deg,
+      rgba(140, 146, 158, 0.14) 308deg,
+      rgba(255, 255, 255, 0.04) 360deg
+    );
+  mask-image: radial-gradient(circle closest-side, transparent 0 49.5%, #000 50.3%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 49.5%, #000 50.3%);
+}
+
+/* Circular rim micro-text around outer printed edge */
+.discover .record .disc .disc-rim-text {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+.discover .record .disc .disc-rim-text text {
+  font-family: var(--reading-face);
+  font-size: 6.8px;
+  font-weight: 500;
+  letter-spacing: 2.4px;
+  fill: rgba(242, 242, 244, 0.74);
+  paint-order: stroke;
+  stroke: rgba(18, 16, 20, 0.36);
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+  text-transform: uppercase;
+}
+
+/* Hand-drawn organic pink double-ring hover orbit */
+.discover .record .disc .water {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* Top-left archival catalogue card */
+.catalogue-panel {
+  display: contents;
+}
+
+.catalogue-heading {
+  position: absolute;
+  z-index: 6;
+  top: 16px;
+  left: 24px;
+  width: clamp(220px, 19.2vw, 276px);
+  color: var(--ink);
+}
+
+.catalogue-heading #record-title {
+  margin: 0;
+  padding: 0 0 10px;
+  font: 600 clamp(20px, 1.8vw, 27px)/1.22 var(--title-face);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  text-wrap: balance;
+}
+
+.catalogue-panel .record-facts {
+  display: block;
+  margin: 0;
+}
+
+.catalogue-panel .record-facts div {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  border-top: 1px solid var(--hairline);
+  padding: 5.5px 0;
+}
+
+.catalogue-panel .record-facts div:first-child {
+  border-top: 0;
+}
+
+.catalogue-panel .record-facts div[hidden] {
+  display: none;
+}
+
+.catalogue-panel dt {
+  margin: 0;
+  font: 500 10.5px/1.45 var(--reading-face);
+  letter-spacing: 0.05em;
+  color: var(--quiet-ink);
+  white-space: nowrap;
+}
+
+.catalogue-panel dd {
+  margin: 0;
+  text-align: right;
+  font: 400 12px/1.45 var(--reading-face);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.catalogue-panel dd a {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(25, 23, 24, 0.28);
+  text-underline-offset: 3px;
+  transition: color 0.16s ease, text-decoration-color 0.16s ease;
+}
+
+.catalogue-panel dd a:hover {
+  color: var(--accent-ink);
+  text-decoration-color: var(--accent-ink);
+}
+
+/* Bottom editorial quotes + frameless minimal scrubber */
+.catalogue-bottom {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  width: min(560px, 46vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 58px;
+  pointer-events: none;
+}
+
+.catalogue-quotes {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  text-align: center;
+  align-items: start;
+}
+
+.quote-item {
+  margin: 0;
+  padding: 0;
+  font: 500 clamp(12px, 0.94vw, 13.5px)/1.65 var(--title-face);
+  letter-spacing: 0.02em;
+  color: #2c292a;
+  text-wrap: balance;
+}
+
+.quote-item::before,
+.quote-item::after {
+  content: none;
+}
+
+.quote-item:empty {
+  display: none;
+}
+
+.shelf-scrubber {
+  position: relative;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 0;
+  background: transparent;
+  border: 0;
+}
+
+/* Floating miniature physical-disc preview popover above hovered/scrubbed tick */
+.scrub-preview {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 9px);
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 11px 5px 6px;
+  border-radius: 999px;
+  background: rgba(251, 250, 248, 0.96);
+  border: 1px solid rgba(25, 23, 24, 0.16);
+  box-shadow:
+    0 10px 24px rgba(25, 23, 24, 0.09),
+    0 2px 6px rgba(25, 23, 24, 0.05);
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate3d(calc(var(--preview-x, 50%) - 50%), 5px, 0) scale(0.96);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
+}
+
+.scrub-preview.is-visible {
+  opacity: 1;
+  transform: translate3d(calc(var(--preview-x, 50%) - 50%), 0, 0) scale(1);
+}
+
+.scrub-preview::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4.5px;
+  width: 7px;
+  height: 7px;
+  background: rgba(251, 250, 248, 0.98);
+  border-right: 1px solid rgba(25, 23, 24, 0.16);
+  border-bottom: 1px solid rgba(25, 23, 24, 0.16);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.scrub-preview-disc {
+  position: relative;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px rgba(154, 160, 170, 0.72),
+    1px 1.5px 3px rgba(25, 23, 24, 0.14);
+}
+
+.scrub-preview-disc img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  mask-image: radial-gradient(circle closest-side, transparent 0 15%, #000 17% 97%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 0 15%, #000 17% 97%, transparent 100%);
+  animation: scrub-disc-spin 9s linear infinite;
+}
+
+.scrub-preview:not(.is-visible) .scrub-preview-disc img {
+  animation-play-state: paused;
+}
+
+/* Miniature frosted clamping collar + specular sheen on the 34px preview disc */
+.scrub-preview-disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle closest-side,
+      transparent 0 14.5%,
+      rgba(255, 255, 255, 0.9) 16.5%,
+      rgba(206, 211, 220, 0.56) 27%,
+      rgba(130, 136, 148, 0.42) 30%,
+      transparent 32% 95%,
+      rgba(255, 255, 255, 0.75) 97.5%,
+      rgba(148, 154, 165, 0.7) 100%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      transparent 44%,
+      rgba(255, 255, 255, 0.18) 100%
+    );
+}
+
+@keyframes scrub-disc-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.scrub-preview-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.scrub-preview-eyebrow {
+  font: 500 9.5px/1.1 var(--reading-face);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.07em;
+  color: var(--quiet-ink);
+}
+
+.scrub-preview-title {
+  font: 600 12px/1.25 var(--title-face);
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.scrub-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(25, 23, 24, 0.52);
+  cursor: pointer;
+  transition: color 0.16s ease, transform 0.16s ease;
+}
+
+.scrub-arrow:hover:not(:disabled) {
+  color: var(--ink);
+  transform: scale(1.1);
+}
+
+.scrub-arrow:disabled {
+  opacity: 0.22;
+  cursor: default;
+}
+
+.scrub-track {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 2px;
+  touch-action: none;
+}
+
+.scrub-tick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scrub-tick::before {
+  content: "";
+  width: 1px;
+  height: 6px;
+  border-radius: 1px;
+  background: rgba(25, 23, 24, 0.24);
+  transition: height 0.18s ease, width 0.18s ease, background-color 0.18s ease;
+}
+
+.scrub-tick:hover::before,
+.scrub-tick.is-previewed::before {
+  height: 12px;
+  background: rgba(25, 23, 24, 0.72);
+}
+
+.scrub-tick[aria-selected="true"]::before {
+  width: 2px;
+  height: 15px;
+  background: var(--accent-ink);
+}
+
+.scrub-tick::after {
+  display: none;
+}
+
+.scrub-counter {
+  min-width: 3.6em;
+  text-align: right;
+  font: 500 10.5px/1 var(--reading-face);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
+  color: var(--quiet-ink);
+  padding-left: 6px;
+  border-left: 1px solid var(--hairline);
+}
+
+.record-opening #rail {
+  pointer-events: none;
+}
+
+/* Editorial two-column museum detail page aligned with the shelf's visual grammar */
+body:not(.discover) main.wrap {
+  width: min(1520px, calc(100% - 64px));
+  max-width: none;
+}
+
+.moment-page {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  margin: 0 auto;
+  padding: 64px 0 32px;
+}
+
+.detail-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: clamp(256px, 21vw, 310px) minmax(0, 1fr);
+  gap: clamp(32px, 3.8vw, 60px);
+  align-items: stretch;
+}
+
+.detail-sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.detail-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.moment-back {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 5px;
+  font: 600 13px/1 var(--reading-face);
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  text-decoration: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.moment-back:hover {
+  opacity: 0.72;
+  transform: translateX(-2px);
+}
+
+.detail-index {
+  font: 500 11px/1 var(--reading-face);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--faint-ink);
+}
+
+.detail-sidebar h1 {
+  margin: 0;
+  padding: 0 0 11px;
+  font: 600 clamp(22px, 2vw, 30px)/1.2 var(--title-face);
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-shadow: none;
+  border-bottom: 1.5px solid var(--ink);
+  text-wrap: balance;
+}
+
+.detail-facts {
+  display: block;
+  margin: 0;
+}
+
+.detail-facts div {
+  display: grid;
+  grid-template-columns: 4.8em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 10px;
+  border-top: 1px solid var(--hairline);
+  padding: 6px 0;
+}
+
+.detail-facts div:first-child {
+  border-top: 0;
+}
+
+.detail-facts dt {
+  margin: 0;
+  font: 500 10.5px/1.45 var(--reading-face);
+  letter-spacing: 0.05em;
+  color: var(--quiet-ink);
+  white-space: nowrap;
+}
+
+.detail-facts dd {
+  margin: 0;
+  text-align: right;
+  font: 400 12px/1.45 var(--reading-face);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.detail-facts dd a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(25, 23, 24, 0.28);
+  text-underline-offset: 3px;
+  transition: color 0.16s ease, text-decoration-color 0.16s ease;
+}
+
+.detail-facts dd a:hover {
+  color: var(--accent-ink);
+  text-decoration-color: var(--accent-ink);
+}
+
+.detail-sidebar .detail-copy {
+  margin: 16px 0 14px;
+  max-width: none;
+  font: 400 13px/1.76 var(--reading-face);
+  color: #363334;
+  text-wrap: pretty;
+}
+
+.detail-sidebar .record-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 18px;
+}
+
+.detail-sidebar .record-sources a {
+  font: 500 11.5px/1.4 var(--reading-face);
+  color: var(--quiet-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(25, 23, 24, 0.22);
+  text-underline-offset: 3px;
+  transition: color 0.16s ease;
+}
+
+.detail-sidebar .record-sources a:hover {
+  color: var(--ink);
+}
+
+.detail-pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--hairline);
+}
+
+.pager-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 0;
+  text-decoration: none;
+  transition: opacity 0.16s ease;
+}
+
+.pager-link:hover {
+  opacity: 0.68;
+}
+
+.pager-next {
+  text-align: right;
+}
+
+.pager-dir {
+  font: 500 10px/1.2 var(--reading-face);
+  letter-spacing: 0.06em;
+  color: var(--quiet-ink);
+}
+
+.pager-name {
+  font: 600 12.5px/1.35 var(--title-face);
+  color: var(--ink);
+}
+
+.detail-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.detail-stage .record-player {
+  width: 100%;
+}
+
+.detail-stage .record-player > div {
+  width: 100%;
+}
+
+.detail-stage .record-player video {
+  display: block;
+  width: 100%;
+  max-height: calc(100svh - 156px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #100f11;
+  border-radius: 4px;
+  border: 1px solid rgba(25, 23, 24, 0.14);
+}
+
+.detail-stage .record-player .embed-player {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.detail-stage .record-player .embed-frame-wrap {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, calc((100svh - 196px) * 16 / 9));
+  margin: 0 auto;
+  aspect-ratio: 16 / 9;
+  background: #100f11;
+  border-radius: 4px;
+  border: 1px solid rgba(25, 23, 24, 0.14);
+  overflow: hidden;
+}
+
+.detail-stage .record-player .embed-iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #100f11;
+}
+
+.detail-stage .record-player .embed-toolbar {
+  width: 100%;
+  max-width: min(100%, calc((100svh - 196px) * 16 / 9));
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  font: 400 11.5px/1.4 var(--reading-face);
+  color: var(--quiet-ink);
+}
+
+.detail-stage .record-player .embed-sources {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detail-stage .record-player .embed-source-label {
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  color: var(--faint-ink);
+  margin-right: 2px;
+}
+
+.detail-stage .record-player .embed-source-btn {
+  appearance: none;
+  border: 1px solid rgba(25, 23, 24, 0.16);
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--quiet-ink);
+  font: 500 11px/1 var(--reading-face);
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.detail-stage .record-player .embed-source-btn:hover {
+  color: var(--ink);
+  border-color: rgba(25, 23, 24, 0.36);
+}
+
+.detail-stage .record-player .embed-source-btn[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #f8f7f5;
+}
+
+.detail-stage .record-player .embed-ext-link {
+  font: 500 11.5px/1.4 var(--reading-face);
+  color: var(--quiet-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(25, 23, 24, 0.24);
+  text-underline-offset: 3px;
+  transition: color 0.16s ease, text-decoration-color 0.16s ease;
+}
+
+.detail-stage .record-player .embed-ext-link:hover {
+  color: var(--accent-ink);
+  text-decoration-color: var(--accent-ink);
+}
+
+@media (max-width: 900px) {
+  .detail-stage .record-player .embed-frame-wrap,
+  .detail-stage .record-player .embed-toolbar {
+    max-width: 100%;
+  }
+}
+
+.detail-stage .record-player .player-note:first-of-type {
+  display: none;
+}
+
+.detail-stage .record-player .player-note:last-of-type {
+  margin: 8px 0 0;
+  font: 400 12px/1.5 var(--reading-face);
+  color: var(--accent-ink);
+  text-align: center;
+}
+
+.detail-quotes {
+  width: min(620px, 92%);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  body:not(.discover) main.wrap {
+    width: calc(100% - 32px);
+  }
+
+  .moment-page {
+    min-height: 0;
+    display: block;
+    padding: 58px 0 36px;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .detail-pager {
+    margin-top: 18px;
+  }
+
+  .detail-stage {
+    order: -1;
+  }
+
+  .detail-quotes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 740px) {
+  .discover header .site-bar {
+    top: 12px;
+    left: 50%;
+    bottom: auto;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .site-bar .wordmark-main {
+    font-size: 16px;
+  }
+
+  .site-bar .wordmark-sub {
+    font-size: 9px;
+  }
+
+  .discover .shelf {
+    height: 100svh;
+    min-height: 760px;
+  }
+
+  .discover .record {
+    top: 50%;
+  }
+
+  .catalogue-heading {
+    top: 48px;
+    left: 18px;
+    width: min(296px, calc(100% - 36px));
+  }
+
+  .catalogue-heading #record-title {
+    font-size: 22px;
+    padding-bottom: 7px;
+  }
+
+  .catalogue-panel .record-facts div {
+    padding: 4.5px 0;
+  }
+
+  .catalogue-bottom {
+    width: calc(100% - 36px);
+    bottom: 14px;
+    gap: 28px;
+  }
+
+  .catalogue-quotes {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .catalogue-quotes #quote-right {
+    display: none;
+  }
+
+  .shelf-scrubber {
+    gap: 5px;
+    max-width: 100%;
+  }
+
+  .scrub-track {
+    gap: 2px;
+  }
+
+  .scrub-tick {
+    width: 9px;
+  }
+
+  .scrub-tick::after,
+  .scrub-preview {
+    display: none;
+  }
+}
