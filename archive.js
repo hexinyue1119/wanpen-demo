@@ -1005,7 +1005,14 @@ const recordPresentation = {
     ],
     "videoSource": "https://www.youtube.com/watch?v=JIJTd8Fu5ks",
     "videoAccount": "YouTube · TNT SUB 快乐追炸💥",
-    "videoAccountShort": "YouTube · TNT SUB 快乐追炸"
+    "videoAccountShort": "YouTube · TNT SUB 快乐追炸",
+    "alternateVideoSources": [
+      {
+        "url": "https://www.bilibili.com/video/BV1fm4y1d7Tg/",
+        "account": "B站 · TF家族",
+        "shortAccount": "B站 · TF家族"
+      }
+    ]
   }
 };
 const recordTitle = row => recordPresentation[row[0]]?.title ?? row[3];
@@ -1037,81 +1044,12 @@ const shelfLayout = ShelfHeat.layout(ranked);
 const discovery = shelfLayout.records;
 const centerIndex = shelfLayout.center;
 function sourcePlatform(url) { const host=new URL(url).hostname; return host.includes('youtu')?'YouTube':host.includes('bilibili')?'B站':host.includes('weibo')?'微博':'原视频'; }
-function parseYouTubeSource(rawUrl) {
-  if (!rawUrl) return null;
-  try {
-    const u = new URL(rawUrl);
-    let videoId = "";
-    if (u.hostname.includes("youtu.be")) {
-      videoId = u.pathname.replace(/^\//, "").split("/")[0];
-    } else if (u.hostname.includes("youtube.com")) {
-      videoId = u.searchParams.get("v") || "";
-    }
-    if (!videoId) return null;
-    const tParam = u.searchParams.get("t") || u.searchParams.get("start") || "";
-    const startSec = tParam ? parseInt(tParam, 10) || 0 : 0;
-    const embedUrl = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(videoId) +
-      "?rel=0&modestbranding=1" + (startSec > 0 ? "&start=" + startSec : "");
-    return {
-      id: "youtube",
-      label: "YouTube",
-      openLabel: "在 YouTube 打开原视频 ↗",
-      watchUrl: rawUrl,
-      embedUrl
-    };
-  } catch {
-    return null;
-  }
-}
-
-function parseBilibiliSource(date, primaryUrl, credits) {
-  const snap = typeof shelfPopularitySnapshot !== "undefined" && shelfPopularitySnapshot?.records
-    ? shelfPopularitySnapshot.records[date]
-    : null;
-  let bvid = snap?.bvid || "";
-  let watchUrl = snap?.url || "";
-  if (!bvid) {
-    const candidates = [primaryUrl, ...(credits || []).map(c => c[1])].filter(Boolean);
-    for (const link of candidates) {
-      const m = /bilibili\.com\/video\/(BV[0-9A-Za-z]+)/.exec(link);
-      if (m) {
-        bvid = m[1];
-        watchUrl = link;
-        break;
-      }
-    }
-  }
-  if (!bvid) return null;
-  if (!watchUrl) watchUrl = "https://www.bilibili.com/video/" + bvid + "/";
-  return {
-    id: "bilibili",
-    label: "B站",
-    openLabel: "在 B站打开原视频 ↗",
-    watchUrl,
-    embedUrl: "https://player.bilibili.com/player.html?isOutside=true&bvid=" +
-      encodeURIComponent(bvid) + "&p=1&high_quality=1&danmaku=0&autoplay=0"
-  };
-}
-
 function createEmbeddedPlayer(moment, title) {
   const date = moment[0];
   const credits = moment[11] || [];
   const p = recordPresentation[date] || {};
 
-  const biliSource = parseBilibiliSource(date, p.videoSource, credits);
-  let ytCandidate = "";
-  for (const [, link] of credits) {
-    if (link && (link.includes("youtube.com/") || link.includes("youtu.be/"))) {
-      ytCandidate = link;
-      break;
-    }
-  }
-  if (!ytCandidate && p.videoSource && (p.videoSource.includes("youtube.com/") || p.videoSource.includes("youtu.be/"))) {
-    ytCandidate = p.videoSource;
-  }
-  const ytSource = parseYouTubeSource(ytCandidate);
-
-  const sources = [biliSource, ytSource].filter(Boolean);
+  const sources = PlaybackSources.resolve(p, credits);
   const wrapper = document.createElement("div");
   wrapper.className = "embed-player";
 
@@ -1160,17 +1098,25 @@ function createEmbeddedPlayer(moment, title) {
     btn.addEventListener("click", () => {
       if (btn.getAttribute("aria-pressed") === "true") return;
       for (const b of buttons) b.setAttribute("aria-pressed", String(b === btn));
-      iframe.src = src.embedUrl;
-      extLink.href = src.watchUrl;
-      extLink.textContent = src.openLabel;
+      selectSource(src);
     });
     sourceGroup.append(btn);
     return btn;
   });
 
-  iframe.src = sources[0].embedUrl;
-  extLink.href = sources[0].watchUrl;
-  extLink.textContent = sources[0].openLabel;
+  function selectSource(src) {
+    iframe.src = src.embedUrl;
+    extLink.href = src.watchUrl;
+    extLink.textContent = '在 ' + src.label + ' 观看原视频 ↗';
+    const credit = byId('detail-source');
+    if (credit) {
+      credit.href = src.watchUrl;
+      credit.textContent = (src.shortAccount || src.account || src.label) + ' ↗';
+      credit.title = src.account || src.label;
+    }
+    iframe.title = title + ' · ' + src.label + ' 视频播放';
+  }
+  selectSource(sources[0]);
 
   toolbar.append(sourceGroup, extLink);
   wrapper.append(frameWrap, toolbar);
@@ -1188,8 +1134,6 @@ function showDetail(moment) {
   const idx = featured.indexOf(moment);
   const prev = featured[(idx - 1 + featured.length) % featured.length];
   const next = featured[(idx + 1) % featured.length];
-  const mediaMeta = bvid ? recordMedia[bvid] : null;
-  const initialSpec = mediaMeta ? `${mediaMeta.width || 1920} × ${mediaMeta.height || 1080}${mediaMeta.fps ? " · " + Math.round(mediaMeta.fps) + " fps" : ""}` : "音频收录";
   const quotes = p.quotes || [];
   const fmtQuote = q => {
     if (!q) return "";
@@ -1213,8 +1157,8 @@ function showDetail(moment) {
           <div><dt>类型</dt><dd>${type}</dd></div>
           <div><dt>${recordStageLabel(moment)}</dt><dd>${eventName}</dd></div>
           ${recordDate(moment) ? `<div><dt>${recordDateLabel(moment)}</dt><dd>${recordDate(moment)}</dd></div>` : ""}
-          ${p.videoSource ? `<div><dt>转载来源</dt><dd><a href="${p.videoSource}" title="${(p.videoAccount || '').replace(/"/g, '&quot;')}" target="_blank" rel="noopener">${sourceShort} ↗</a></dd></div>` : ""}
-          <div><dt>画质规格</dt><dd id="detail-quality">${initialSpec}</dd></div>
+          ${p.videoSource ? `<div><dt>转载来源</dt><dd><a id="detail-source" href="${p.videoSource}" title="${(p.videoAccount || '').replace(/"/g, '&quot;')}" target="_blank" rel="noopener">${sourceShort} ↗</a></dd></div>` : ""}
+          <div><dt>播放画质</dt><dd id="detail-quality">以平台播放器为准</dd></div>
         </dl>
         ${(() => { const extra = credits.filter(([, link]) => link !== p.videoSource); return extra.length ? `<div class="record-sources">${extra.map(([label, link]) => `<a href="${link}" target="_blank" rel="noopener">${label.startsWith("观看原视频") ? label.replace("观看原视频", sourcePlatform(link)) : label} ↗</a>`).join("")}</div>` : ""; })()}
         <nav class="detail-pager" aria-label="相邻唱片切换">
@@ -1313,7 +1257,7 @@ if (discovery.length) {
   if (ticksWrap) {
     ticksWrap.innerHTML = records.map((row, index) => {
       const tip = recordTitle(row) + (recordDate(row) ? " · " + recordDate(row).slice(0, 4) : "");
-      return '<button type="button" class="scrub-tick" role="tab" data-index="'+index+'" data-tip="'+tip.replace(/"/g, '&quot;')+'" aria-label="跳转到 '+recordTitle(row)+'" aria-selected="false"></button>';
+      return '<button type="button" class="scrub-tick" data-index="'+index+'" data-tip="'+tip.replace(/"/g, '&quot;')+'" aria-label="跳转到 '+recordTitle(row)+' · '+recordPresentation[row[0]].stage+' · '+recordDate(row)+'" aria-pressed="false" tabindex="-1"></button>';
     }).join("");
     tickButtons = Array.from(ticksWrap.children);
   }
@@ -1325,8 +1269,14 @@ if (discovery.length) {
     active = index;
     const [date,,type,title,summary,,,,bvid] = records[index];
     const presentation = recordPresentation[date];
-    for (const [i, button] of buttons.entries()) button.setAttribute("aria-current", String(i === index));
-    for (const [i, tick] of tickButtons.entries()) tick.setAttribute("aria-selected", String(i === index));
+    for (const [i, button] of buttons.entries()) {
+      button.setAttribute('aria-current', String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+    }
+    for (const [i, tick] of tickButtons.entries()) {
+      tick.setAttribute('aria-pressed', String(i === index));
+      tick.tabIndex = i === index ? 0 : -1;
+    }
     if (prevBtn) prevBtn.disabled = index <= 0;
     if (nextBtn) nextBtn.disabled = index >= records.length - 1;
     if (counterEl) counterEl.textContent = String(index + 1).padStart(2, "0") + " / " + String(records.length).padStart(2, "0");
@@ -1349,7 +1299,7 @@ if (discovery.length) {
     if (quoteLeft) quoteLeft.innerHTML = formatQuote(quotes[0]);
     if (quoteRight) quoteRight.innerHTML = formatQuote(quotes[1]);
     const sourceLink = document.createElement("a");
-    sourceLink.href = presentation.videoSource;
+    sourceLink.href = PlaybackSources.resolve(presentation, records[index][11])[0]?.watchUrl || presentation.videoSource;
     sourceLink.textContent = (presentation.videoAccountShort || presentation.videoAccount) + " ↗";
     sourceLink.title = presentation.videoAccount;
     sourceLink.target = "_blank";
@@ -1370,7 +1320,7 @@ if (discovery.length) {
   let geometry;
   function measure() {
     const mobile = innerWidth <= 740;
-    const unit = mobile ? Math.min(innerWidth * .37, innerHeight * .215) : rail.clientHeight * .3372;
+    const unit = mobile ? Math.min(innerWidth * .34, rail.clientHeight * .18) : rail.clientHeight * .3372;
     geometry = { mobile, unit, width: rail.clientWidth,
       dragPixels: mobile ? 240 : 320 };
     for (const button of buttons) button.style.setProperty("--disc-diameter", 2 * unit + "px");
@@ -1481,6 +1431,7 @@ if (discovery.length) {
   revealShelf = () => {
     const index = records.findIndex(row => row[0] === focusedRecordDate);
     movement.jump(index >= 0 ? index : active);
+    buttons[active]?.focus({preventScroll:true});
     if (motion.matches) return;
     for (const [i, button] of buttons.entries()) {
       if (button.hidden) continue;
@@ -1751,6 +1702,19 @@ if (discovery.length) {
   if (prevBtn) prevBtn.addEventListener("click", () => { if (!opening && active > 0) center(active - 1, "key"); });
   if (nextBtn) nextBtn.addEventListener("click", () => { if (!opening && active < records.length - 1) center(active + 1, "key"); });
   if (ticksWrap) {
+    ticksWrap.addEventListener('keydown', event => {
+      if (opening || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const focused = event.target.closest('.scrub-tick');
+      const current = focused ? Number(focused.dataset.index) : active;
+      const target = event.key === 'Home' ? 0 : event.key === 'End' ? records.length - 1 : clamp(current + (event.key === 'ArrowLeft' ? -1 : 1));
+      tickButtons[target].focus({preventScroll:true});
+      center(target, 'key');
+    });
+    ticksWrap.addEventListener('click', event => {
+      const tick = event.target.closest('.scrub-tick');
+      if (tick && !opening && event.detail === 0) center(Number(tick.dataset.index), 'key');
+    });
     const scrubberNav = ticksWrap.closest(".shelf-scrubber");
     const previewEl = byId("scrub-preview");
     const previewImg = byId("scrub-preview-img");
@@ -1845,6 +1809,9 @@ if (discovery.length) {
     ticksWrap.addEventListener("pointerup", endScrub);
     ticksWrap.addEventListener("pointercancel", endScrub);
   }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && routeWasDetail && !opening) byId('moment-page').querySelector('.moment-back')?.click();
+  });
   new ResizeObserver(() => {
     if (!rail.clientHeight) return;
     measure();
