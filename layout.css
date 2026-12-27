@@ -706,11 +706,12 @@ header .site-bar,
   background: rgba(25, 23, 24, 0.72);
 }
 
-.scrub-tick[aria-selected="true"]::before {
+.scrub-tick[aria-pressed="true"]::before {
   width: 2px;
   height: 15px;
   background: var(--accent-ink);
 }
+
 
 .scrub-tick::after {
   display: none;
@@ -1168,4 +1169,43 @@ body:not(.discover) main.wrap {
   .scrub-preview {
     display: none;
   }
+}
+
+/* Home refinement: clearer hierarchy and a reachable navigation rhythm. */
+.site-bar .wordmark-main { font-size:clamp(19px,1.55vw,23px); letter-spacing:.22em; text-indent:.22em; }
+.site-bar .wordmark-sub { font-size:10px; letter-spacing:.25em; text-indent:.25em; }
+.catalogue-heading { top:20px; left:28px; width:clamp(240px,21vw,300px); }
+.catalogue-heading #record-title { font-size:clamp(24px,2.05vw,31px); line-height:1.24; padding-bottom:12px; }
+.catalogue-panel dt { font-size:11px; color:#706a67; }
+.catalogue-panel dd { font-size:13px; line-height:1.5; }
+.catalogue-panel .record-facts div { padding:6px 0; }
+.catalogue-bottom { bottom:18px; gap:18px; width:min(600px,50vw); }
+.catalogue-quotes { gap:36px; margin-bottom:8px; }
+.quote-item { font-size:clamp(13px,1.04vw,15px); line-height:1.8; color:#45403e; }
+.shelf-hint { margin:0; color:var(--quiet-ink); font:400 11px/1.5 var(--reading-face); letter-spacing:.06em; }
+.shelf-scrubber { display:grid; grid-template-columns:32px minmax(0,1fr) 32px auto; width:min(100%,410px); gap:8px; }
+.scrub-track { gap:0; height:36px; padding:0; }
+.scrub-tick { flex:1; min-width:0; width:auto; height:36px; }
+.scrub-arrow { width:32px; height:36px; color:#655e5b; }
+.scrub-counter { font-size:11px; }
+.scrub-tick:focus-visible,.scrub-arrow:focus-visible,.site-wordmark:focus-visible { outline:2px solid var(--accent-ink); outline-offset:3px; border-radius:4px; }
+.record:focus-visible { outline:2px solid var(--accent-ink); outline-offset:7px; }
+@media(max-width:740px) {
+  .discover .shelf { height:100svh; min-height:560px; }
+  .discover .record { top:57%; }
+  .site-bar .wordmark-main { font-size:19px; }
+  .catalogue-heading { top:64px; left:18px; width:min(300px,calc(100% - 36px)); }
+  .catalogue-heading #record-title { font-size:25px; padding-bottom:8px; }
+  .catalogue-panel dd { font-size:12px; }
+  .catalogue-panel .record-facts div { padding:4px 0; }
+  .catalogue-bottom { width:calc(100% - 36px); bottom:12px; gap:10px; }
+  .catalogue-quotes { margin-bottom:0; }
+  .quote-item { font-size:12px; line-height:1.75; }
+  .shelf-hint { font-size:10px; }
+  .shelf-scrubber { grid-template-columns:32px minmax(0,1fr) 32px auto; gap:5px; }
+  .scrub-track,.scrub-tick,.scrub-arrow { height:44px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .scrub-preview-disc img { animation:none; }
+  .scrub-preview,.scrub-tick::before,.scrub-arrow,.site-wordmark { transition:none; }
 }

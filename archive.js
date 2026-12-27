@@ -1257,7 +1257,7 @@ if (discovery.length) {
   if (ticksWrap) {
     ticksWrap.innerHTML = records.map((row, index) => {
       const tip = recordTitle(row) + (recordDate(row) ? " · " + recordDate(row).slice(0, 4) : "");
-      return '<button type="button" class="scrub-tick" role="tab" data-index="'+index+'" data-tip="'+tip.replace(/"/g, '&quot;')+'" aria-label="跳转到 '+recordTitle(row)+'" aria-selected="false"></button>';
+      return '<button type="button" class="scrub-tick" data-index="'+index+'" data-tip="'+tip.replace(/"/g, '&quot;')+'" aria-label="跳转到 '+recordTitle(row)+' · '+recordPresentation[row[0]].stage+' · '+recordDate(row)+'" aria-pressed="false" tabindex="-1"></button>';
     }).join("");
     tickButtons = Array.from(ticksWrap.children);
   }
@@ -1269,8 +1269,14 @@ if (discovery.length) {
     active = index;
     const [date,,type,title,summary,,,,bvid] = records[index];
     const presentation = recordPresentation[date];
-    for (const [i, button] of buttons.entries()) button.setAttribute("aria-current", String(i === index));
-    for (const [i, tick] of tickButtons.entries()) tick.setAttribute("aria-selected", String(i === index));
+    for (const [i, button] of buttons.entries()) {
+      button.setAttribute('aria-current', String(i === index));
+      button.tabIndex = i === index ? 0 : -1;
+    }
+    for (const [i, tick] of tickButtons.entries()) {
+      tick.setAttribute('aria-pressed', String(i === index));
+      tick.tabIndex = i === index ? 0 : -1;
+    }
     if (prevBtn) prevBtn.disabled = index <= 0;
     if (nextBtn) nextBtn.disabled = index >= records.length - 1;
     if (counterEl) counterEl.textContent = String(index + 1).padStart(2, "0") + " / " + String(records.length).padStart(2, "0");
@@ -1293,7 +1299,7 @@ if (discovery.length) {
     if (quoteLeft) quoteLeft.innerHTML = formatQuote(quotes[0]);
     if (quoteRight) quoteRight.innerHTML = formatQuote(quotes[1]);
     const sourceLink = document.createElement("a");
-    sourceLink.href = presentation.videoSource;
+    sourceLink.href = PlaybackSources.resolve(presentation, records[index][11])[0]?.watchUrl || presentation.videoSource;
     sourceLink.textContent = (presentation.videoAccountShort || presentation.videoAccount) + " ↗";
     sourceLink.title = presentation.videoAccount;
     sourceLink.target = "_blank";
@@ -1314,7 +1320,7 @@ if (discovery.length) {
   let geometry;
   function measure() {
     const mobile = innerWidth <= 740;
-    const unit = mobile ? Math.min(innerWidth * .37, innerHeight * .215) : rail.clientHeight * .3372;
+    const unit = mobile ? Math.min(innerWidth * .34, rail.clientHeight * .18) : rail.clientHeight * .3372;
     geometry = { mobile, unit, width: rail.clientWidth,
       dragPixels: mobile ? 240 : 320 };
     for (const button of buttons) button.style.setProperty("--disc-diameter", 2 * unit + "px");
@@ -1425,6 +1431,7 @@ if (discovery.length) {
   revealShelf = () => {
     const index = records.findIndex(row => row[0] === focusedRecordDate);
     movement.jump(index >= 0 ? index : active);
+    buttons[active]?.focus({preventScroll:true});
     if (motion.matches) return;
     for (const [i, button] of buttons.entries()) {
       if (button.hidden) continue;
@@ -1695,6 +1702,19 @@ if (discovery.length) {
   if (prevBtn) prevBtn.addEventListener("click", () => { if (!opening && active > 0) center(active - 1, "key"); });
   if (nextBtn) nextBtn.addEventListener("click", () => { if (!opening && active < records.length - 1) center(active + 1, "key"); });
   if (ticksWrap) {
+    ticksWrap.addEventListener('keydown', event => {
+      if (opening || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const focused = event.target.closest('.scrub-tick');
+      const current = focused ? Number(focused.dataset.index) : active;
+      const target = event.key === 'Home' ? 0 : event.key === 'End' ? records.length - 1 : clamp(current + (event.key === 'ArrowLeft' ? -1 : 1));
+      tickButtons[target].focus({preventScroll:true});
+      center(target, 'key');
+    });
+    ticksWrap.addEventListener('click', event => {
+      const tick = event.target.closest('.scrub-tick');
+      if (tick && !opening && event.detail === 0) center(Number(tick.dataset.index), 'key');
+    });
     const scrubberNav = ticksWrap.closest(".shelf-scrubber");
     const previewEl = byId("scrub-preview");
     const previewImg = byId("scrub-preview-img");
@@ -1789,6 +1809,9 @@ if (discovery.length) {
     ticksWrap.addEventListener("pointerup", endScrub);
     ticksWrap.addEventListener("pointercancel", endScrub);
   }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && routeWasDetail && !opening) byId('moment-page').querySelector('.moment-back')?.click();
+  });
   new ResizeObserver(() => {
     if (!rail.clientHeight) return;
     measure();
